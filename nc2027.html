@@ -120,7 +120,7 @@ const CONF_DATE='March 5-7, 2027';
 const CONF_LOCATION='Hosted by the University of Miami<br>Held at Florida International University';
 const SHEETS_URL='https://script.google.com/macros/s/AKfycbzSfHSb-lQjE6bgHQz5TItw7rYp45EJuJSH0ageq0F4hR5AqaiHzzWhyH-DucHDM00L/exec';
 
-let fs={ci:0,judge:'',poster:'',presenter:'',scores:{},notes:{},str:'',imp:''};
+let fs={ci:0,judge:'',poster:'',scores:{},notes:{},str:'',imp:''};
 let steps=[],si=0;
 function p(i){return PAL[i!==undefined?i:fs.ci];}
 function gk(ci,i){return ci+'_'+i;}
@@ -177,8 +177,8 @@ function rf(){
       <div class="csub">Appears on your scoring rubric and helps us stay organized.</div>
       <div class="fgroup"><label class="flabel">Your name</label><input class="finput" id="fj" placeholder="e.g. Dr. Sarah Kim" value="${fs.judge}"></div>
       <div class="fgroup"><label class="flabel">Poster number</label><input class="finput" id="fp" placeholder="e.g. 042" value="${fs.poster}"></div>
-      <div class="fgroup"><label class="flabel">Presenter name</label><input class="finput" id="fr" placeholder="e.g. Alex Chen" value="${fs.presenter}"></div>
       <div class="nrow"><button class="btn" onclick="bk()">Back</button><button class="btn btn-p" onclick="saveInfo()">Start scoring</button></div></div>`;
+      // <div class="fgroup"><label class="flabel">Presenter name</label><input class="finput" id="fr" placeholder="e.g. Alex Chen" value="${fs.presenter}"></div>
 
   }else if(step.t==='score'){
     const {c,i}=step;const key=gk(fs.ci,i);const sel=fs.scores[key];const note=fs.notes[key]||'';
@@ -213,7 +213,7 @@ function rf(){
     el.innerHTML=`<div class="card">
       <div class="eyebrow" style="color:${pp.accent}">Review &amp; submit</div>
       <div class="ctitle">Rubric summary</div>
-      <div class="csub"><strong>${CATS[ci]}</strong><br>Poster #${fs.poster||'—'} &nbsp;·&nbsp; ${fs.presenter||'—'} &nbsp;·&nbsp; Judge: ${fs.judge||'—'}</div>
+      <div class="csub"><strong>${CATS[ci]}</strong><br>Poster #${fs.poster||'—'} &nbsp;·&nbsp; Judge: ${fs.judge||'—'}</div>
       <div class="srows">${criteria.map((c,i)=>{const s=fs.scores[gk(ci,i)];const w=s?((s/5)*c.weight).toFixed(1):'—';return`<div class="srow ${i===SHARED.length?'sp':''}">
         <span class="sc">${c.name}</span>
         <span class="ss">${s?SL[s]+' ('+s+'/5)':'—'} &nbsp;<span class="sw">${w}/${c.weight}</span></span></div>`;}).join('')}</div>
@@ -243,7 +243,6 @@ function bk(){
 function saveInfo(){
   fs.judge=document.getElementById('fj').value.trim();
   fs.poster=document.getElementById('fp').value.trim();
-  fs.presenter=document.getElementById('fr').value.trim();
   si++;rf();
 }
 function saveNotes(){
@@ -259,7 +258,7 @@ async function submitScore(){
   try{
     const ci=fs.ci;
     await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      judge:fs.judge,poster:fs.poster,presenter:fs.presenter,category:CATS[ci],
+      judge:fs.judge,poster:fs.poster,category:CATS[ci],
       s0:fs.scores[gk(ci,0)],s1:fs.scores[gk(ci,1)],s2:fs.scores[gk(ci,2)],
       s3:fs.scores[gk(ci,3)],s4:fs.scores[gk(ci,4)],s5:fs.scores[gk(ci,5)],
       s6:fs.scores[gk(ci,6)],total:total(),strengths:fs.str,improvements:fs.imp
@@ -274,7 +273,7 @@ async function submitScore(){
 function cpText(){
   const ci=fs.ci;const cr=[...SHARED,SPEC[ci]];
   const lines=[`APAMSA Poster Judging Rubric`,`Conference: ${CONF_TITLE}`,`Category: ${CATS[ci]}`,
-    `Poster #: ${fs.poster}  |  Presenter: ${fs.presenter}  |  Judge: ${fs.judge}`,``,
+    `Poster #: ${fs.poster}  |  Judge: ${fs.judge}`,``,
     ...cr.map((c,i)=>{const s=fs.scores[gk(ci,i)]||'N/A';const w=s!=='N/A'?((s/5)*c.weight).toFixed(1):'—';return`${c.name} (${c.weight}%): ${s}/5 = ${w} pts`;}),
     ``,`TOTAL: ${total()} / 100`,
     fs.str?`\nStrengths: ${fs.str}`:'',fs.imp?`Areas for improvement: ${fs.imp}`:'',
@@ -285,7 +284,7 @@ function cpText(){
   });
 }
 function again(){
-  fs={...fs,poster:'',presenter:'',scores:{},notes:{},str:'',imp:''};
+  fs={...fs,poster:'',scores:{},notes:{},str:'',imp:''};
   buildSteps();si=1;rf();
 }
 buildSteps();rf();
